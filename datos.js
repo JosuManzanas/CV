@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DATOS DEL CURRÍCULUM — generado con editor.html (19/10/2026, 18:33:04).
+   DATOS DEL CURRÍCULUM — generado con editor.html (1/11/2026, 20:21:16).
    Puedes seguir editándolo con editor.html o a mano.
    ========================================================================== */
 
@@ -8,7 +8,7 @@ window.CV = {
   "apellido1": "Manzanas",
   "apellido2": "Beldarrain",
   "titular": "Técnico de reparación electrónica",
-  "perfil": "Técnico de reparación electrónica en KL KateaLegaia, con experiencia en diagnóstico y reparación de circuitos, pruebas funcionales, control de calidad y resolución de incidencias en producción. Promoción interna desde peón de producción hasta técnico de reparaciones. Desarrollo herramientas internas en Python y scripts en Bash que agilizan el trabajo diario, mejoran la trazabilidad y reducen tiempos de resolución.",
+  "perfil": "Técnico de reparación electrónica en KL KateaLegaia, con experiencia en diagnóstico y reparación de circuitos, pruebas funcionales, control de calidad y resolución de incidencias en producción. Desarrollo herramientas internas en Python y scripts en Bash que agilizan el trabajo diario, mejoran la trazabilidad y reducen tiempos de resolución.",
   "contacto": {
     "email": "josumanzanas64@gmail.com",
     "telefono": "688 885 991",
@@ -193,7 +193,8 @@ window.CV = {
     "mt": 8,
     "mb": 8,
     "lateral": "izquierda",
-    "lh": 1.39
+    "lh": 1.39,
+    "lineaGrosor": 1
   },
   "qr": {
     "mostrar": true,
