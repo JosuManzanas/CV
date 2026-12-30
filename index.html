@@ -275,6 +275,19 @@
   body.ats [data-id="idiomas"] .lista li { display: inline; padding: 0; }
   body.ats [data-id="idiomas"] .lista li::before { content: " · "; position: static; }
   body.ats [data-id="idiomas"] .solo-ats { display: inline; }
+  /* ATS 2.0. Letra del sistema: la variable propia se incrusta como «Type 3» y algunos lectores pegan las palabras */
+  body.ats, body.ats .hoja * { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; letter-spacing: 0; }
+  /* Sin elementos posicionados: si no, el PDF los escribe al final y la experiencia queda fuera de su sección */
+  body.ats .item, body.ats .item li, body.ats .lista li, body.ats .item li::before, body.ats .lista li::before { position: static; }
+  body.ats .item li, body.ats .lista li { padding-left: 0; }
+  body.ats .item li::before, body.ats .lista li::before { margin-right: .45em; }
+  body.ats .solo-vis, body.ats .contacto-fila { display: none; }
+  body.ats h2 .solo-ats { font-size: inherit; }
+  body.ats h2.solo-ats { display: flex; font-size: calc(11pt * var(--k)); }
+  body.ats .contacto-ats span { display: block; }
+  body.ats .form-sub, body.ats .form-sub *, body.ats .lista-form li, body.ats .lista-form li * { font-size: 8.6pt !important; }
+  body.ats .contacto-ats a { color: inherit; text-decoration: none; }
+  body.ats.editando .contacto-ats a { pointer-events: none; }
   body.ats h2 { margin: 9px 0 3px !important; }
   body.ats .item { padding-bottom: 5px; }
   body.ats .item ul { margin-top: 2px; }
@@ -316,6 +329,7 @@
     .hoja { zoom: 1 !important; border-radius: 0 !important; }
     .pie { display: none !important; }
     body.ats .hoja { padding: 7mm 13mm 5mm; }
+    body.ats .hoja *, body.ats .hoja *::before { position: static !important; }
   }
 </style>
 </head>
@@ -515,10 +529,17 @@
           <div class="subtit${n ? " sep" : ""}">${ico(icoCrea(g.titulo), tonos[n % 3] === "oro" ? "" : tonos[n % 3])}${ed(g.pt, g.titulo)}</div>${chips(g.items, tonos[n % 3], g.p)}</div>`).join("")
       : chips(cr.items || [], "azul", "creatividad.items");
 
+    // ATS: «Conocimiento» a secas no dice de qué; si los grupos son de informática, se nombra completo
+    const titCrea = cr.titulo || "Diseño y multimedia";
+    const informatica = /^conocimientos?$/i.test(titCrea.trim()) && gruposCrea.some(g => /software|program|inform[aá]tic/i.test(g.titulo));
+    const tituloCrea = informatica
+      ? `<span class="solo-vis">${ed("creatividad.titulo", titCrea)}</span><span class="solo-ats">Conocimientos informáticos</span>`
+      : ed("creatividad.titulo", titCrea);
+
     const SECCIONES = {
       experiencia: () => !cv.experiencia?.length ? "" : sec("experiencia", `<h2>Experiencia</h2><div class="linea-tiempo">${experiencia}</div>`),
       proyectos: () => !cv.proyectos?.length ? "" : sec("proyectos", `<h2>Proyectos</h2><div class="linea-tiempo">${proyectos}</div>`),
-      creatividad: () => hayCrea ? sec("creatividad", `<h2>${ed("creatividad.titulo", cv.creatividad.titulo || "Diseño y multimedia")}</h2>
+      creatividad: () => hayCrea ? sec("creatividad", `<h2>${tituloCrea}</h2>
           ${cv.creatividad.texto ? `<p class="desc-sec">${ed("creatividad.texto", cv.creatividad.texto)}</p>` : ""}
           ${tablaCrea}`, "creatividad") : "",
       contacto: () => enCab ? "" : sec("contacto", `<h2>Contacto</h2><div class="contacto-caja">${qrHtml && posQR === "contacto" ? `<a class="qr" ${editando ? 'role="button" draggable="false"' : `href="${esc(qrHref)}"`}${qrDescarga} title="${esc(qrTitulo)}">${qrHtml}</a>` : ""}<ul class="contacto">${contacto}</ul></div>`, "sec-contacto"),
@@ -567,15 +588,22 @@
     const nombreHtml = `<h1>${ed("nombre", cv.nombre)}${cv.apellido1 ? " " + ed("apellido1", cv.apellido1) : ""}${cv.apellido2 ? " " + ed("apellido2", cv.apellido2) : ""}</h1>
           <p class="titular">${ed("titular", cv.titular)}</p>`;
     hoja.classList.toggle("con-cabecera", enCab);
+    // ATS: contacto en dos líneas (datos y enlaces), con el prefijo del país en el teléfono
+    const enl = (href, t) => `<a href="${esc(href)}">${esc(t)}</a>`;
+    const contactoAts = `<p class="solo-ats contacto-ats">${[
+      [c.email && enl("mailto:" + c.email, c.email), c.telefono && enl("tel:" + telInt, telInt === tel ? c.telefono : "+34 " + c.telefono), c.ubicacion && esc(c.ubicacion)],
+      [c.linkedin, c.github, c.web].map(w => w && enl(url(w), w))
+    ].map(l => l.filter(Boolean).join(" · ")).filter(Boolean).map(l => `<span>${l}</span>`).join("")}</p>`;
     hoja.innerHTML = `
       ${enCab ? `<header class="cab-total">
-        <div class="cab-txt">${nombreHtml}<ul class="contacto contacto-fila">${contacto}</ul></div>
+        <div class="cab-txt">${nombreHtml}<ul class="contacto contacto-fila">${contacto}</ul>${contactoAts}</div>
         ${qrHtml ? `<a class="qr-cab" ${editando ? 'role="button" draggable="false"' : `href="${esc(qrHref)}"`}${qrDescarga} title="${esc(qrTitulo)}">${qrHtml}<span>${esc(qrTexto)}</span></a>` : ""}
       </header>` : ""}
       <div class="principal" data-col="principal">
         <header>
           ${enCab ? "" : `${nombreHtml}
-          <p class="solo-ats contacto-ats">${[c.email, c.telefono, c.ubicacion, c.linkedin, c.github, c.web].filter(Boolean).map(esc).join(" · ")}</p>`}
+          ${contactoAts}`}
+          ${cv.perfil ? `<h2 class="solo-ats"${["azul", "coral", "oro"].includes(colorTit("perfil")) ? ` style="--titulo:var(--${colorTit("perfil")})"` : ""}>Perfil profesional</h2>` : ""}
           <p class="perfil">${ed("perfil", cv.perfil)}</p>
         </header>
         ${izq.map(id => SECCIONES[id]()).join("")}
